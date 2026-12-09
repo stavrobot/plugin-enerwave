@@ -17,7 +17,7 @@ from urllib.parse import urlparse
 import requests
 
 API_BASE_URL = "https://my.enerwave.gr/api"
-DEFAULT_APP_TOKEN = "ccy1C0VaH4WKYns4DTipdKXu45FN6Zc3iGlF334"
+APP_TOKEN = "ccy1C0VaH4WKYns4DTipdKXu45FN6Zc3iGlF334"
 DEFAULT_APP_VERSION = "2.9.0"
 DOWNLOAD_HOST = "my.enerwave.gr"
 DOWNLOAD_PATH_PATTERN = re.compile(r"/api/download/[A-Za-z0-9-]+(?:/[A-Za-z0-9-]+)*")
@@ -151,7 +151,7 @@ class EnerwaveClient:
 
     def __init__(self) -> None:
         config = load_config()
-        self._app_token = config.get("app_token") or DEFAULT_APP_TOKEN
+        self._app_token = APP_TOKEN
         self._username = config["username"]
         self._password = config["password"]
         self._headers = build_headers(

@@ -1,0 +1,15 @@
+{
+  "name": "list_bills",
+  "description": "List the myEnerwave bills of one meter for a year, with ISO dates, amounts in EUR and a pdf_url for each invoice.",
+  "entrypoint": "list_bills.py",
+  "parameters": {
+    "year": {
+      "type": "integer",
+      "description": "The year to list bills for, from 1000 to 9999. Defaults to the current year."
+    },
+    "meter_id": {
+      "type": "string",
+      "description": "The meter id from list_meters. Optional when the account has exactly one meter."
+    }
+  }
+}

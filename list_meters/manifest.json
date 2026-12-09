@@ -1,0 +1,6 @@
+{
+  "name": "list_meters",
+  "description": "List every myEnerwave profile and its energy meters, with each meter's nickname, address and latest bill summary.",
+  "entrypoint": "list_meters.py",
+  "parameters": {}
+}

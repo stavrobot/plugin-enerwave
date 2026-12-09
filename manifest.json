@@ -1,0 +1,29 @@
+{
+  "name": "enerwave",
+  "description": "A plugin for the myEnerwave energy billing service.",
+  "summary": "Check energy bills and download invoices",
+  "config": {
+    "username": {
+      "description": "Your myEnerwave account username",
+      "required": true,
+      "type": "secret"
+    },
+    "password": {
+      "description": "Your myEnerwave account password",
+      "required": true,
+      "type": "secret"
+    },
+    "app_token": {
+      "description": "The myEnerwave mobile app token. Leave the default unless the service reports that the app is out of date.",
+      "required": false,
+      "type": "secret",
+      "default": "ccy1C0VaH4WKYns4DTipdKXu45FN6Zc3iGlF334"
+    },
+    "app_version": {
+      "description": "The myEnerwave mobile app version that the app token belongs to.",
+      "required": false,
+      "type": "text",
+      "default": "2.9.0"
+    }
+  }
+}

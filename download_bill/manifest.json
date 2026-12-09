@@ -1,0 +1,11 @@
+{
+  "name": "download_bill",
+  "description": "Download the PDF of a myEnerwave invoice from a pdf_url returned by list_bills and save it to the output directory.",
+  "entrypoint": "download_bill.py",
+  "parameters": {
+    "pdf_url": {
+      "type": "string",
+      "description": "The pdf_url of a bill, as returned by list_bills."
+    }
+  }
+}

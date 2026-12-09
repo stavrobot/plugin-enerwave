@@ -9,7 +9,8 @@ import json
 import os
 import re
 import tempfile
-from datetime import datetime
+from datetime import date, datetime
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -100,14 +101,15 @@ def format_date(value: str) -> str:
     return datetime.strptime(value, "%d/%m/%Y").date().isoformat()
 
 
-def parse_amount(value: str) -> float:
-    """Turn an API amount such as "84,20 €" into a number of euros.
+def parse_decimal(value: str) -> Decimal:
+    """Turn an API or PDF amount such as "84,20 €" into exact euros.
 
-    The API uses a comma as the decimal separator and may use dots for thousands,
-    so dots are removed before the comma becomes the decimal point.
+    The API and the PDFs use a comma as the decimal separator and may use dots for
+    thousands, so dots are removed before the comma becomes the decimal point.
+    Signed values such as "-1,30 €" are accepted.
     """
     cleaned = value.replace("€", "").replace("\xa0", "").replace(" ", "")
-    return float(cleaned.replace(".", "").replace(",", "."))
+    return Decimal(cleaned.replace(".", "").replace(",", "."))
 
 
 def check_bill_url(pdf_url: str) -> None:
@@ -282,3 +284,77 @@ def load_profiles_with_meters(
     return [
         (profile, client.meters(profile["profile"])) for profile in client.profiles()
     ]
+
+
+def resolve_year(year: int | None) -> int:
+    """Return the requested year, defaulting to the current year."""
+    if year is None:
+        year = date.today().year
+    if not 1000 <= year <= 9999:
+        raise ValueError(f"year must be between 1000 and 9999, got {year}")
+    return year
+
+
+def describe_meters(meters: list[tuple[int, dict[str, Any]]]) -> str:
+    return ", ".join(f"{meter['ID']} ({meter['Nickname']})" for _, meter in meters)
+
+
+def choose_meter(
+    client: EnerwaveClient, meter_id: str | None
+) -> tuple[int, dict[str, Any]]:
+    """Find the meter to use, or explain which meter ids the caller may pass."""
+    meters = [
+        (profile["profile"], meter)
+        for profile, profile_meters in load_profiles_with_meters(client)
+        for meter in profile_meters
+    ]
+    if meter_id is None:
+        if len(meters) != 1:
+            raise ValueError(
+                f"The account has {len(meters)} meters, so meter_id is required. "
+                f"Choose one of: {describe_meters(meters)}"
+            )
+        return meters[0]
+    matching = [entry for entry in meters if entry[1]["ID"] == meter_id]
+    if not matching:
+        raise ValueError(
+            f"Unknown meter_id {meter_id!r}. Choose one of: {describe_meters(meters)}"
+        )
+    return matching[0]
+
+
+def summarise_invoice(invoice: dict[str, Any], profile_id: int) -> dict[str, Any]:
+    """Normalise one API invoice, including the PDF address with the profile."""
+    return {
+        "invoice_number": invoice["InvoiceNumber"],
+        "type": invoice["InvoiceType"],
+        "period_from": format_date(invoice["FromDate"]),
+        "period_to": format_date(invoice["ToDate"]),
+        "processing_date": format_date(invoice["ProcDate"]),
+        "due_date": format_date(invoice["DueDate"]),
+        "amount": parse_decimal(invoice["InvoiceAmnt"]),
+        "total_amount": parse_decimal(invoice["TotalAmnt"]),
+        "pdf_url": f"{invoice['Url']}?profile={profile_id}",
+    }
+
+
+def fetch_invoices(
+    client: EnerwaveClient, year: int, meter_id: str | None
+) -> tuple[float, list[dict[str, Any]]]:
+    """Return the year balance and every normalised invoice for one meter."""
+    profile_id, meter = choose_meter(client, meter_id)
+    data = client.bills(profile_id, meter["ID"], meter["MeterType"], year)
+    return data["balance"], [
+        summarise_invoice(invoice, profile_id) for invoice in data.get("invoices") or []
+    ]
+
+
+def find_invoice(
+    client: EnerwaveClient, invoice_number: str, year: int, meter_id: str | None
+) -> dict[str, Any]:
+    """Return one normalised invoice, or fail when it is not in that year."""
+    _, invoices = fetch_invoices(client, year, meter_id)
+    for invoice in invoices:
+        if invoice["invoice_number"] == invoice_number:
+            return invoice
+    raise ValueError(f"Invoice {invoice_number!r} not found for {year}")

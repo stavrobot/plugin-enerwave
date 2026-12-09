@@ -1,0 +1,19 @@
+{
+  "name": "get_bill_details",
+  "description": "Return one myEnerwave bill's dates and amounts together with the charge breakdown and consumption parsed from its PDF.",
+  "entrypoint": "get_bill_details.py",
+  "parameters": {
+    "invoice_number": {
+      "type": "string",
+      "description": "The invoice number from list_bills."
+    },
+    "year": {
+      "type": "integer",
+      "description": "The year the invoice belongs to, from 1000 to 9999. Defaults to the current year."
+    },
+    "meter_id": {
+      "type": "string",
+      "description": "The meter id from list_meters. Optional when the account has exactly one meter."
+    }
+  }
+}

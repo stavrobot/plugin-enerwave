@@ -1,6 +1,6 @@
 {
   "name": "list_bills",
-  "description": "List the myEnerwave bills of one meter for a year, with ISO dates, amounts in EUR and a pdf_url for each invoice.",
+  "description": "List the myEnerwave bills of one meter for a year, with ISO dates, amounts in EUR and a pdf_url for each invoice. Use get_bill_details to see the charges and consumption inside a bill.",
   "entrypoint": "list_bills.py",
   "parameters": {
     "year": {

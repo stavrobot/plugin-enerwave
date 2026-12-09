@@ -16,7 +16,6 @@ Tell Stavrobot to install https://github.com/stavrobot/plugin-enerwave
 | --- | --- |
 | `username` | Your myEnerwave account username. Required. |
 | `password` | Your myEnerwave account password. Required. |
-| `app_version` | The myEnerwave mobile app version to report. The default is `2.9.0`. Leave it unless the service says the app is out of date. |
 
 The plugin saves its login token in `token.json` in the plugin directory and reuses it between runs. Delete that file to force a fresh login.
 

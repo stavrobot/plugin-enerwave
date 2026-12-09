@@ -17,8 +17,10 @@ from urllib.parse import urlparse
 import requests
 
 API_BASE_URL = "https://my.enerwave.gr/api"
+# Both values belong to one myEnerwave app release (2.9.0). When the server rejects
+# them (error 620 or 229), update both together from the current app release.
 APP_TOKEN = "ccy1C0VaH4WKYns4DTipdKXu45FN6Zc3iGlF334"
-DEFAULT_APP_VERSION = "2.9.0"
+APP_VERSION = "2.9.0"
 DOWNLOAD_HOST = "my.enerwave.gr"
 DOWNLOAD_PATH_PATTERN = re.compile(r"/api/download/[A-Za-z0-9-]+(?:/[A-Za-z0-9-]+)*")
 REQUEST_TIMEOUT_SECONDS = 25
@@ -151,12 +153,9 @@ class EnerwaveClient:
 
     def __init__(self) -> None:
         config = load_config()
-        self._app_token = APP_TOKEN
         self._username = config["username"]
         self._password = config["password"]
-        self._headers = build_headers(
-            self._app_token, config.get("app_version") or DEFAULT_APP_VERSION
-        )
+        self._headers = build_headers(APP_TOKEN, APP_VERSION)
         self._session = requests.Session()
         token = load_token(self._username)
         if token is not None:
@@ -249,7 +248,7 @@ class EnerwaveClient:
             pdf_url,
             headers={
                 "Authorization": self._headers["Authorization"],
-                "X-app-token": self._app_token,
+                "X-app-token": APP_TOKEN,
             },
             timeout=REQUEST_TIMEOUT_SECONDS,
             allow_redirects=False,

@@ -12,12 +12,6 @@
       "description": "Your myEnerwave account password",
       "required": true,
       "type": "secret"
-    },
-    "app_version": {
-      "description": "The myEnerwave mobile app version to report. Leave the default unless the service reports that the app is out of date.",
-      "required": false,
-      "type": "text",
-      "default": "2.9.0"
     }
   }
 }
